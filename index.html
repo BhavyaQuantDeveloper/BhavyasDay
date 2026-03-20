@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bhavya's Day — Connected Numbers</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #0a0a1a;
+  --gold: #f0c040;
+  --cyan: #00e5ff;
+  --text: #f5f0e8;
+  --coral: #ff6b6b;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+canvas#bg-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.overlay {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.overlay > section {
+  pointer-events: auto;
+}
+
+section {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 4rem 2rem;
+  position: relative;
+}
+
+/* Hero */
+.hero {
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 8vw, 6rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, var(--gold), var(--coral));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 1.2s ease, transform 1.2s ease;
+}
+
+.hero h1.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero .tagline {
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  font-weight: 300;
+  color: var(--cyan);
+  margin-top: 1rem;
+  letter-spacing: 0.15em;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 1.2s ease 0.4s, transform 1.2s ease 0.4s;
+}
+
+.hero .tagline.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* About */
+.about {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.about .section-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.5rem;
+}
+
+.about p {
+  font-size: clamp(1rem, 1.8vw, 1.25rem);
+  line-height: 1.8;
+  font-weight: 300;
+  color: rgba(245, 240, 232, 0.85);
+}
+
+/* Interests */
+.interests {
+  max-width: 1000px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.interests .section-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 2.5rem;
+  text-align: center;
+  width: 100%;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.card {
+  background: rgba(10, 10, 26, 0.6);
+  border: 1px solid rgba(0, 229, 255, 0.15);
+  border-radius: 16px;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  transition: border-color 0.4s, transform 0.4s, box-shadow 0.4s;
+  cursor: default;
+}
+
+.card:hover {
+  border-color: var(--cyan);
+  transform: translateY(-6px);
+  box-shadow: 0 8px 32px rgba(0, 229, 255, 0.15);
+}
+
+.card .icon {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.card h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+
+.card p {
+  font-size: 0.9rem;
+  font-weight: 300;
+  color: rgba(245, 240, 232, 0.65);
+  line-height: 1.5;
+}
+
+/* Philosophy */
+.philosophy {
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.philosophy blockquote {
+  font-size: clamp(1.5rem, 4vw, 2.8rem);
+  font-weight: 600;
+  line-height: 1.3;
+  background: linear-gradient(135deg, var(--cyan), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.philosophy .sub {
+  margin-top: 1.5rem;
+  font-size: 1rem;
+  font-weight: 300;
+  color: rgba(245, 240, 232, 0.6);
+}
+
+/* Footer */
+footer {
+  min-height: auto;
+  padding: 3rem 2rem 2rem;
+  text-align: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+footer .links {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+footer .links a {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 400;
+  font-size: 0.95rem;
+  transition: color 0.3s;
+  position: relative;
+}
+
+footer .links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--cyan);
+  transition: width 0.3s;
+}
+
+footer .links a:hover {
+  color: var(--cyan);
+}
+
+footer .links a:hover::after {
+  width: 100%;
+}
+
+footer .copy {
+  font-size: 0.8rem;
+  color: rgba(245, 240, 232, 0.35);
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  section {
+    padding: 3rem 1.25rem;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="overlay">
+  <section class="hero" id="hero">
+    <h1 id="hero-name">Bhavya's Day</h1>
+    <p class="tagline" id="hero-tagline">Numbers. Networks. Narratives.</p>
+  </section>
+
+  <section class="about reveal" id="about">
+    <span class="section-label">About</span>
+    <p>I live at the intersection of finance, artificial intelligence, entrepreneurship, and art. I believe the most interesting things happen when you stop separating disciplines and start connecting them. I'm a polymath-in-progress, a side-quester by nature, and endlessly curious about how numbers shape everything around us.</p>
+  </section>
+
+  <section class="interests reveal" id="interests">
+    <span class="section-label">What Drives Me</span>
+    <div class="cards">
+      <div class="card" data-interest="finance">
+        <div class="icon">&#x1D4BB;</div>
+        <h3>Finance</h3>
+        <p>Markets, models, and the math that moves money.</p>
+      </div>
+      <div class="card" data-interest="ai">
+        <div class="icon">&#x2738;</div>
+        <h3>AI</h3>
+        <p>Building intelligence, understanding learning.</p>
+      </div>
+      <div class="card" data-interest="entrepreneurship">
+        <div class="icon">&#x26A1;</div>
+        <h3>Entrepreneurship</h3>
+        <p>Turning ideas into things that exist in the world.</p>
+      </div>
+      <div class="card" data-interest="art">
+        <div class="icon">&#x25CE;</div>
+        <h3>Art</h3>
+        <p>Finding beauty in patterns, structure, and chaos.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="philosophy reveal" id="philosophy">
+    <blockquote>"I don't pick lanes.<br>I connect dots."</blockquote>
+    <p class="sub">Every number is a node. Every connection is a story.</p>
+  </section>
+
+  <footer id="footer">
+    <div class="links">
+      <a href="mailto:bhavya@example.com">Email</a>
+      <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://linkedin.com/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://twitter.com/" target="_blank" rel="noopener">X / Twitter</a>
+    </div>
+    <p class="copy">&copy; 2026 Bhavya's Day</p>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  // ---- CONFIG ----
+  const PARTICLE_COUNT = window.innerWidth < 768 ? 80 : 150;
+  const CONNECTION_DIST = 3.5;
+  const MAX_CONNECTIONS = 500;
+  const DRIFT_SPEED = 0.0008;
+  const SPREAD = 14;
+  const MOUSE_RADIUS = 3;
+  const MOUSE_STRENGTH = 0.02;
+
+  // ---- RENDERER ----
+  const canvas = document.getElementById('bg-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x0a0a1a, 1);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.z = 15;
+
+  // ---- NUMBER TEXTURES ----
+  const numberChars = ['0','1','2','3','4','5','6','7','8','9','e','\u03C0','\u03C6','1.618','2.718','0.618'];
+
+  function createNumberTexture(char) {
+    const size = 64;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, size, size);
+    const fontSize = char.length > 1 ? 20 : 32;
+    ctx.font = `${fontSize}px "Space Grotesk", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#f0c040';
+    ctx.fillText(char, size / 2, size / 2);
+    const tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  const textures = numberChars.map(createNumberTexture);
+
+  // ---- PARTICLES ----
+  const particles = [];
+  const group = new THREE.Group();
+  scene.add(group);
+
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    const tex = textures[Math.floor(Math.random() * textures.length)];
+    const mat = new THREE.SpriteMaterial({
+      map: tex,
+      transparent: true,
+      opacity: 0.35 + Math.random() * 0.5,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const sprite = new THREE.Sprite(mat);
+    const scale = 0.3 + Math.random() * 0.4;
+    sprite.scale.set(scale, scale, 1);
+
+    sprite.position.set(
+      (Math.random() - 0.5) * SPREAD * 2,
+      (Math.random() - 0.5) * SPREAD * 2,
+      (Math.random() - 0.5) * SPREAD
+    );
+
+    sprite.userData = {
+      vel: new THREE.Vector3(
+        (Math.random() - 0.5) * DRIFT_SPEED,
+        (Math.random() - 0.5) * DRIFT_SPEED,
+        (Math.random() - 0.5) * DRIFT_SPEED * 0.5
+      ),
+      baseOpacity: mat.opacity,
+    };
+
+    group.add(sprite);
+    particles.push(sprite);
+  }
+
+  // ---- CONNECTION LINES ----
+  const lineMaxVerts = MAX_CONNECTIONS * 2;
+  const linePositions = new Float32Array(lineMaxVerts * 3);
+  const lineColors = new Float32Array(lineMaxVerts * 3);
+  const lineGeom = new THREE.BufferGeometry();
+  lineGeom.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+  lineGeom.setAttribute('color', new THREE.BufferAttribute(lineColors, 3));
+  lineGeom.setDrawRange(0, 0);
+
+  const lineMat = new THREE.LineBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.5,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const linesMesh = new THREE.LineSegments(lineGeom, lineMat);
+  scene.add(linesMesh);
+
+  // ---- MOUSE ----
+  const mouse = new THREE.Vector2(9999, 9999);
+  const mouse3D = new THREE.Vector3();
+  const raycaster = new THREE.Raycaster();
+
+  window.addEventListener('mousemove', (e) => {
+    mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+    mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  });
+
+  window.addEventListener('touchmove', (e) => {
+    if (e.touches.length > 0) {
+      mouse.x = (e.touches[0].clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.touches[0].clientY / window.innerHeight) * 2 + 1;
+    }
+  }, { passive: true });
+
+  // ---- SCROLL STATE ----
+  let scrollProgress = 0;
+  let connectionIntensity = 1;
+
+  function updateScroll() {
+    const maxScroll = document.body.scrollHeight - window.innerHeight;
+    scrollProgress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+
+    // Philosophy section boost
+    const philoEl = document.getElementById('philosophy');
+    if (philoEl) {
+      const rect = philoEl.getBoundingClientRect();
+      const visible = Math.max(0, Math.min(1, 1 - Math.abs(rect.top + rect.height / 2 - window.innerHeight / 2) / (window.innerHeight * 0.6)));
+      connectionIntensity = 1 + visible * 2.5;
+    }
+  }
+
+  window.addEventListener('scroll', updateScroll, { passive: true });
+
+  // ---- SCROLL REVEAL ----
+  function revealOnScroll() {
+    const reveals = document.querySelectorAll('.reveal');
+    reveals.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.82) {
+        el.classList.add('visible');
+      }
+    });
+
+    // Hero
+    const heroName = document.getElementById('hero-name');
+    const heroTagline = document.getElementById('hero-tagline');
+    if (heroName && !heroName.classList.contains('visible')) {
+      heroName.classList.add('visible');
+      setTimeout(() => heroTagline && heroTagline.classList.add('visible'), 200);
+    }
+  }
+
+  window.addEventListener('scroll', revealOnScroll, { passive: true });
+  window.addEventListener('load', () => {
+    setTimeout(revealOnScroll, 300);
+  });
+
+  // ---- CARD HOVER → CLUSTER EFFECT ----
+  let hoverTarget = null;
+  document.querySelectorAll('.card').forEach((card) => {
+    card.addEventListener('mouseenter', () => {
+      hoverTarget = card.getBoundingClientRect();
+    });
+    card.addEventListener('mouseleave', () => {
+      hoverTarget = null;
+    });
+  });
+
+  // ---- ANIMATE ----
+  const tempV = new THREE.Vector3();
+  const cyanR = 0, cyanG = 0.898, cyanB = 1;
+
+  function animate() {
+    requestAnimationFrame(animate);
+
+    // Mouse 3D position
+    raycaster.setFromCamera(mouse, camera);
+    const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    raycaster.ray.intersectPlane(plane, mouse3D);
+
+    // Camera gentle sway
+    camera.position.x += (mouse.x * 1.5 - camera.position.x) * 0.01;
+    camera.position.y += (mouse.y * 0.8 - camera.position.y) * 0.01;
+    camera.lookAt(0, 0, 0);
+
+    // Update particles
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      const ud = p.userData;
+
+      p.position.add(ud.vel);
+
+      // Wrap around
+      if (p.position.x > SPREAD) p.position.x = -SPREAD;
+      if (p.position.x < -SPREAD) p.position.x = SPREAD;
+      if (p.position.y > SPREAD) p.position.y = -SPREAD;
+      if (p.position.y < -SPREAD) p.position.y = SPREAD;
+      if (p.position.z > SPREAD * 0.5) p.position.z = -SPREAD * 0.5;
+      if (p.position.z < -SPREAD * 0.5) p.position.z = SPREAD * 0.5;
+
+      // Mouse repel
+      if (mouse3D) {
+        tempV.copy(p.position).sub(mouse3D);
+        const dist = tempV.length();
+        if (dist < MOUSE_RADIUS && dist > 0.01) {
+          tempV.normalize().multiplyScalar(MOUSE_STRENGTH * (1 - dist / MOUSE_RADIUS));
+          p.position.add(tempV);
+        }
+      }
+
+      // Card hover attract
+      if (hoverTarget) {
+        const cx = ((hoverTarget.left + hoverTarget.width / 2) / window.innerWidth) * 2 - 1;
+        const cy = -((hoverTarget.top + hoverTarget.height / 2) / window.innerHeight) * 2 + 1;
+        const attractRay = new THREE.Raycaster();
+        const attractMouse = new THREE.Vector2(cx, cy);
+        attractRay.setFromCamera(attractMouse, camera);
+        const attractTarget = new THREE.Vector3();
+        const attractPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+        attractRay.ray.intersectPlane(attractPlane, attractTarget);
+
+        tempV.copy(attractTarget).sub(p.position);
+        const adist = tempV.length();
+        if (adist > 0.5 && adist < 8) {
+          tempV.normalize().multiplyScalar(0.008);
+          p.position.add(tempV);
+        }
+      }
+    }
+
+    // Connections
+    let lineIdx = 0;
+    const connDist = CONNECTION_DIST * connectionIntensity;
+
+    for (let i = 0; i < particles.length && lineIdx < MAX_CONNECTIONS; i++) {
+      for (let j = i + 1; j < particles.length && lineIdx < MAX_CONNECTIONS; j++) {
+        const dx = particles[i].position.x - particles[j].position.x;
+        const dy = particles[i].position.y - particles[j].position.y;
+        const dz = particles[i].position.z - particles[j].position.z;
+        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+        if (dist < connDist) {
+          const alpha = 1 - dist / connDist;
+          const base = lineIdx * 6;
+
+          linePositions[base] = particles[i].position.x;
+          linePositions[base + 1] = particles[i].position.y;
+          linePositions[base + 2] = particles[i].position.z;
+          linePositions[base + 3] = particles[j].position.x;
+          linePositions[base + 4] = particles[j].position.y;
+          linePositions[base + 5] = particles[j].position.z;
+
+          lineColors[base] = cyanR * alpha;
+          lineColors[base + 1] = cyanG * alpha;
+          lineColors[base + 2] = cyanB * alpha;
+          lineColors[base + 3] = cyanR * alpha;
+          lineColors[base + 4] = cyanG * alpha;
+          lineColors[base + 5] = cyanB * alpha;
+
+          lineIdx++;
+        }
+      }
+    }
+
+    lineGeom.setDrawRange(0, lineIdx * 2);
+    lineGeom.attributes.position.needsUpdate = true;
+    lineGeom.attributes.color.needsUpdate = true;
+
+    renderer.render(scene, camera);
+  }
+
+  animate();
+
+  // ---- RESIZE ----
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+</script>
+</body>
+</html>
